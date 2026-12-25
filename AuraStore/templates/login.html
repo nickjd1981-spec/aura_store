@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — AuraStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}" class="brand">AURASTORE</a>
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}">Shop</a>
+            <a href="{{ url_for('signup') }}">Signup</a>
+        </div>
+    </nav>
+
+    <div class="auth-box">
+        <h2 style="margin-bottom:1rem;">Login</h2>
+        {% with messages = get_flashed_messages() %}
+            {% for msg in messages %}<div class="flash">{{ msg }}</div>{% endfor %}
+        {% endwith %}
+        <form method="POST">
+            <label>Email</label>
+            <input type="email" name="email" required placeholder="you@example.com">
+            <label>Password</label>
+            <input type="password" name="password" required placeholder="••••••••">
+            <button type="submit" style="width:100%;">Login</button>
+        </form>
+        <p class="muted" style="margin-top:1rem; font-size:0.85rem;">
+            Default Admin: <b>admin@aurastore.com</b> / <b>admin123</b>
+        </p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel — AuraStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}" class="brand">AURASTORE ADMIN</a>
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}">View Shop</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages() %}
+            {% for msg in messages %}<div class="flash">{{ msg }}</div>{% endfor %}
+        {% endwith %}
+
+        <div class="panel">
+            <h2>Add New Product</h2>
+            <form method="POST" action="{{ url_for('admin_add') }}" enctype="multipart/form-data" style="margin-top:1rem;">
+                <input type="text" name="name" placeholder="Product Name" required>
+                <input type="text" name="category" placeholder="Category (Accessories, Bags, Audio, Apparel, Home)" required>
+                <input type="number" name="price" placeholder="Price in INR" required>
+                <label class="muted">Upload Product Image (from PC):</label>
+                <input type="file" name="image_file" accept="image/*">
+                <label class="muted">Or Paste Image URL:</label>
+                <input type="url" name="image_url" placeholder="https://...">
+                <textarea name="description" rows="2" placeholder="Short description"></textarea>
+                <button type="submit">Add Product</button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <h2>Manage Products</h2>
+            {% for p in products %}
+            <form method="POST" action="{{ url_for('admin_edit', product_id=p['id']) }}" style="border-bottom:1px solid #27272a; padding:1.25rem 0;">
+                <div style="display:flex; gap:1.25rem; align-items:flex-start; flex-wrap:wrap;">
+                    <img src="{{ p['image_url'] }}" alt="{{ p['name'] }}" style="width:110px; height:110px; object-fit:contain; background:#fff; border-radius:10px; padding:4px; flex-shrink:0;">
+                    <div style="flex:1; min-width:240px;">
+                        <input type="text" name="name" value="{{ p['name'] }}" required>
+                        <input type="text" name="category" value="{{ p['category'] }}" required>
+                        <input type="number" name="price" value="{{ p['price'] }}" required>
+                        <input type="url" name="image_url" value="{{ p['image_url'] }}" required>
+                        <input type="text" name="description" value="{{ p['description'] }}">
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                        <button type="submit" class="btn-sm">Save Edit</button>
+                        <button type="submit" formaction="{{ url_for('admin_delete', product_id=p['id']) }}" class="btn-sm btn-danger" onclick="return confirm('Delete this product?')">Delete</button>
+                    </div>
+                </div>
+            </form>
+            {% endfor %}
+        </div>
+
+        <div class="panel">
+            <h2>Orders (Payment Pending)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td>ORD-{{ o['id'] }}</td>
+                        <td>{{ o['user_email'] }}</td>
+                        <td>{{ o['items_summary'] }}</td>
+                        <td>₹{{ o['total_amount'] }}</td>
+                        <td>{{ o['payment_status'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

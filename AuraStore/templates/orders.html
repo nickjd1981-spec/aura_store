@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders — AuraStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}" class="brand">AURASTORE</a>
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}">Shop</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="panel">
+            <h2>My Orders</h2>
+            {% if orders %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td>ORD-{{ o['id'] }}</td>
+                        <td>{{ o['items_summary'] }}</td>
+                        <td>₹{{ o['total_amount'] }}</td>
+                        <td>{{ o['payment_status'] }}</td>
+                        <td>{{ o['created_at'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+                <p class="muted" style="margin-top:1rem;">You haven't placed any orders yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

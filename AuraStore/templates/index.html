@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraStore — Next-Gen Online Shop</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="marquee">
+        <div class="marquee-track">
+            <span>⚡ NEW 2026 COLLECTION IS LIVE</span>
+            <span>🎁 USE CODE <b>AURA10</b> FOR 10% OFF</span>
+            <span>🚚 FREE EXPRESS SHIPPING ON ORDERS OVER ₹1,999</span>
+            <span>✨ USE CODE <b>WELCOME15</b> FOR 15% OFF</span>
+            <span>⚡ NEW 2026 COLLECTION IS LIVE</span>
+            <span>🎁 USE CODE <b>AURA10</b> FOR 10% OFF</span>
+            <span>🚚 FREE EXPRESS SHIPPING ON ORDERS OVER ₹1,999</span>
+            <span>✨ USE CODE <b>WELCOME15</b> FOR 15% OFF</span>
+        </div>
+    </div>
+
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}" class="brand">AURASTORE</a>
+        <div class="nav-links">
+            <a href="#shop">Shop</a>
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('my_orders') }}">My Orders</a>
+                {% if session.get('is_admin') %}
+                    <a href="{{ url_for('admin') }}">Admin</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('signup') }}">Signup</a>
+            {% endif %}
+            <button id="theme-toggle" class="theme-toggle" onclick="toggleTheme()">☀️ Light</button>
+            <button class="cart-btn" onclick="toggleCart(true)">
+                Cart (<span id="cart-count">0</span>)
+            </button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div>
+            <div class="hero-badge">🔥 2026 Drop • 59+ Curated Items</div>
+            <h1>Elevate Your <span>Everyday</span> Style.</h1>
+            <p>Explore bold accessories, precision audio, minimalist apparel, bags, and modern home essentials—all in one place.</p>
+            <div class="hero-actions">
+                <a href="#shop" class="btn">Shop Collection →</a>
+                {% if not session.get('user_id') %}
+                    <a href="{{ url_for('signup') }}" class="btn btn-outline">Join AuraStore</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="showcase-card">
+                <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80" alt="Featured Audio">
+                <div class="showcase-meta">
+                    <div>
+                        <div style="font-weight:800;">Pulse Studio Headphones</div>
+                        <div class="muted">Trending Now • Audio</div>
+                    </div>
+                    <div class="price">₹7,499</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="category-strip">
+        <div class="cat-tile" onclick="document.querySelector('[onclick*=accessories]').click(); location.href='#shop'">⌚ Accessories</div>
+        <div class="cat-tile" onclick="document.querySelector('[onclick*=bags]').click(); location.href='#shop'">🎒 Bags</div>
+        <div class="cat-tile" onclick="document.querySelector('[onclick*=audio]').click(); location.href='#shop'">🎧 Audio</div>
+        <div class="cat-tile" onclick="document.querySelector('[onclick*=apparel]').click(); location.href='#shop'">👟 Apparel</div>
+        <div class="cat-tile" onclick="document.querySelector('[onclick*=home]').click(); location.href='#shop'">💡 Home</div>
+    </div>
+
+    <section class="shop-section" id="shop">
+        <div class="section-header">
+            <h2>Explore the Collection</h2>
+            <div class="controls">
+                <div class="filter-pills">
+                    <button class="pill active" onclick="filterCategory('all', this)">All</button>
+                    <button class="pill" onclick="filterCategory('accessories', this)">Accessories</button>
+                    <button class="pill" onclick="filterCategory('bags', this)">Bags</button>
+                    <button class="pill" onclick="filterCategory('audio', this)">Audio</button>
+                    <button class="pill" onclick="filterCategory('apparel', this)">Apparel</button>
+                    <button class="pill" onclick="filterCategory('home', this)">Home</button>
+                </div>
+                <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+                    <input type="text" id="search-input" class="search-input" placeholder="Search products..." oninput="applyFilters()">
+                    <select id="sort-select" class="search-input" style="min-width:170px;" onchange="applySort()">
+                        <option value="newest">Sort: Newest</option>
+                        <option value="low">Price: Low to High</option>
+                        <option value="high">Price: High to Low</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <main class="grid" id="product-grid">
+            {% for p in products %}
+            <article class="card product-card" data-id="{{ p['id'] }}" data-name="{{ p['name'] }}" data-category="{{ p['category'] }}" data-price="{{ p['price'] }}">
+                <div class="img-wrap" onclick="openQuickView({{ p['id'] }}, '{{ p['name']|e }}', '{{ p['category']|e }}', {{ p['price'] }}, '{{ p['image_url']|e }}', '{{ p['description']|e }}')">
+                    <img src="{{ p['image_url'] }}" alt="{{ p['name'] }}" class="product-img">
+                    <span class="cat-badge">{{ p['category'] }}</span>
+                    <button class="wish-btn" title="Save to Wishlist" onclick="event.stopPropagation(); toggleWishlist({{ p['id'] }}, this)">♡</button>
+                </div>
+                <div class="card-body">
+                    <h3 onclick="openQuickView({{ p['id'] }}, '{{ p['name']|e }}', '{{ p['category']|e }}', {{ p['price'] }}, '{{ p['image_url']|e }}', '{{ p['description']|e }}')">{{ p['name'] }}</h3>
+                    <p class="muted">{{ p['description'] }}</p>
+                    <div class="card-footer">
+                        <span class="price">₹{{ p['price'] }}</span>
+                        <button class="btn-sm" onclick="addToCart({{ p['id'] }}, '{{ p['name']|e }}', {{ p['price'] }})">+ Add</button>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </main>
+    </section>
+
+    <div id="drawer-overlay" class="drawer-overlay" onclick="toggleCart(false)"></div>
+    <aside id="cart-drawer" class="cart-drawer">
+        <div class="drawer-header">
+            <h3>Your Cart</h3>
+            <button class="close-btn" onclick="toggleCart(false)">×</button>
+        </div>
+        <div id="drawer-items" class="drawer-items"></div>
+        <div class="drawer-footer">
+            <div style="display:flex; gap:0.5rem; margin-bottom:0.85rem;">
+                <input type="text" id="coupon-input" placeholder="Promo code (e.g. AURA10)" style="margin:0; padding:0.55rem 0.75rem;">
+                <button class="btn-sm" onclick="applyCoupon()">Apply</button>
+            </div>
+            <div class="total-row">
+                <span>Total</span>
+                <span id="cart-total">₹0</span>
+            </div>
+            <button style="width:100%;" onclick="checkout()">Place Order (Payment Pending)</button>
+        </div>
+    </aside>
+
+    <div id="quick-modal" class="modal" onclick="if(event.target === this) closeQuickView()">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeQuickView()">×</button>
+            <img id="modal-img" src="" alt="" class="modal-img">
+            <div class="modal-body">
+                <span id="modal-cat" class="muted" style="text-transform:uppercase; letter-spacing:1px; font-size:0.8rem;"></span>
+                <h2 id="modal-title"></h2>
+                <p id="modal-desc" class="muted"></p>
+                <p id="modal-price" class="price" style="margin:0.5rem 0;"></p>
+                <button id="modal-add">Add to Cart</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <footer>
+        <p>© 2026 <strong>AuraStore</strong>. Designed for modern online shopping.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
